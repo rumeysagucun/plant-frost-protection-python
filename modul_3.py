@@ -6,15 +6,26 @@ def calculate_cooling_and_peaks(t, T_leaf_filtered):
     """
     Module 3: Calculates instantaneous cooling rate (dT/dt) and
     detects supercooling / freezing peak indices.
+
+    Parameters:
+        t (1D np.array): Time vector in hours (0-12 h).
+        T_leaf_filtered (1D np.array): Filtered leaf temperature in °C.
+
+    Returns:
+        dT_dt (1D np.array): Instantaneous cooling rate in °C/hour.
+        peak_indices (1D np.array): Integer indices of exothermic freezing peaks.
     """
+    # Ensure inputs are 1D NumPy arrays
     t = np.asarray(t, dtype=float).ravel()
     T_leaf_filtered = np.asarray(T_leaf_filtered, dtype=float).ravel()
 
-    # Instantaneous cooling rate (°C/hour)
+    # Instantaneous cooling rate (°C/hour) using gradient to keep array length unchanged
     dT_dt = np.gradient(T_leaf_filtered, t)
 
-    # Detect exothermic freezing peaks below 0.5 °C
+    # Detect peaks with prominence >= 0.10 °C to ignore minor fluctuations
     all_peaks, _ = find_peaks(T_leaf_filtered, prominence=0.10)
+
+    # Filter peaks occurring only near or below freezing (<= 0.5 °C)
     valid_peaks = [idx for idx in all_peaks if T_leaf_filtered[idx] <= 0.5]
     peak_indices = np.array(valid_peaks, dtype=int)
 
